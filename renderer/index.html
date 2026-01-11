@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+    />
+    <title>Zotero Reviewer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div>
+          <h1>Zotero Reviewer</h1>
+          <p>Review, compare, and ask questions about your Zotero library with Gemini.</p>
+        </div>
+        <div class="header-meta">
+          <span id="api-status">API: unknown</span>
+          <span id="token-status">Tokens: 0 / 1,000,000</span>
+          <span id="cost-status">Cost: $0.00</span>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <aside class="panel library-panel">
+          <div class="panel-header">
+            <h2>Library</h2>
+            <button id="refresh-items">Refresh</button>
+          </div>
+          <input id="search" type="text" placeholder="Filter titles..." />
+          <div class="filter-row">
+            <select id="collection-filter">
+              <option value="">All collections</option>
+            </select>
+            <select id="author-filter">
+              <option value="">All authors</option>
+            </select>
+          </div>
+          <div id="item-list" class="item-list"></div>
+          <div class="panel-actions">
+            <button id="index-all" class="primary">Index Library</button>
+            <button id="index-selected">Index Selected</button>
+            <button id="index-collection">Index Collection</button>
+            <button id="cancel-index" class="danger">Stop Indexing</button>
+          </div>
+          <div class="index-progress">
+            <div class="progress-title">Index Progress</div>
+            <div id="index-stats" class="progress-stats">No indexing running.</div>
+            <div class="progress-bar">
+              <div id="index-bar" class="progress-bar-fill"></div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel work-panel">
+          <div class="panel-header">
+            <h2>Workspace</h2>
+          </div>
+
+          <div class="config-grid">
+            <div class="config-card">
+              <h3>Selection</h3>
+              <div class="config-row">
+                <label>Primary item</label>
+                <div id="selected-title" class="selected-title">No item selected</div>
+              </div>
+              <div class="config-row">
+                <label>Compare with</label>
+                <select id="compare-select"></select>
+              </div>
+              <div class="config-row">
+                <label>Status</label>
+                <div id="selection-status" class="status">Waiting for selection</div>
+              </div>
+            </div>
+          </div>
+
+          <details class="settings-panel">
+            <summary>Settings</summary>
+            <div class="config-card">
+              <div class="config-row">
+                <label>Model list</label>
+                <div class="config-inline">
+                  <button id="refresh-models">Refresh Models</button>
+                  <span id="models-status" class="status">Not loaded</span>
+                </div>
+              </div>
+              <div class="config-row">
+                <label>Gemini API status</label>
+                <div class="config-inline">
+                  <button id="test-api">Test API Key</button>
+                  <span id="api-status-settings" class="status">Unknown</span>
+                </div>
+              </div>
+              <div class="config-row">
+                <label>Zotero data directory</label>
+                <div class="config-inline">
+                  <input id="zotero-dir" type="text" readonly />
+                  <button id="choose-zotero">Choose</button>
+                </div>
+              </div>
+              <div class="config-row">
+                <label>Gemini model</label>
+                <select id="model-id"></select>
+              </div>
+              <div class="config-row">
+                <label>Embedding model</label>
+                <select id="embedding-id"></select>
+              </div>
+              <div class="config-row">
+                <label>Max context tokens</label>
+                <input id="max-context" type="number" min="1000" />
+              </div>
+              <div class="config-row">
+                <label>Token budget</label>
+                <input id="token-budget" type="number" min="1000" />
+              </div>
+              <div class="config-row">
+                <label>Cost per 1k tokens (generate, USD)</label>
+                <input id="cost-generate" type="number" min="0" step="0.0001" />
+              </div>
+              <div class="config-row">
+                <label>Cost per 1k tokens (embed, USD)</label>
+                <input id="cost-embed" type="number" min="0" step="0.0001" />
+              </div>
+              <div class="config-row">
+                <label>Store API key locally</label>
+                <input id="store-key" type="checkbox" />
+              </div>
+              <div class="config-row">
+                <label>Gemini API key</label>
+                <input id="api-key" type="password" placeholder="Optional if set via env" />
+              </div>
+              <button id="save-config" class="primary">Save Settings</button>
+            </div>
+          </details>
+
+          <div class="action-grid">
+            <div class="action-card">
+              <h3>Summarize</h3>
+              <p>Use full-context when possible, or fallback to embedding-powered excerpts.</p>
+              <button id="summarize" class="primary">Summarize Selected</button>
+            </div>
+            <div class="action-card">
+              <h3>Ask a Question</h3>
+              <textarea id="question" rows="4" placeholder="What do you want to know?"></textarea>
+              <button id="ask" class="primary">Ask Gemini</button>
+              <button id="cancel-api" class="danger">Stop Request</button>
+            </div>
+            <div class="action-card">
+              <h3>Compare</h3>
+              <p>Compare two indexed papers and highlight key differences.</p>
+              <button id="compare" class="primary">Compare Items</button>
+            </div>
+          </div>
+
+          <div class="response-card">
+            <div class="panel-header">
+              <h2>Response</h2>
+              <button id="copy-response">Copy</button>
+            </div>
+            <pre id="response"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
