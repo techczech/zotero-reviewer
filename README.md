@@ -1,5 +1,9 @@
 # Zotero Reviewer
 
+![Zotero Reviewer](docs/CleanShot%202026-01-12%20at%2006.52.34.png)
+
+Proof of concept alpha made by Dominik Lukeš using Codex CLI.
+
 Simple Electron app for reviewing a local Zotero library with Gemini and embeddings. It mirrors the full-context flow from `zoterolm`, and adds embedding-based retrieval when a PDF exceeds the configured context window.
 
 ## Features
